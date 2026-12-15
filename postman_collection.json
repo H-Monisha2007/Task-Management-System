@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Task Management API - Local MongoDB",
+    "description": "CRUD, validation, filters, pagination, summary and overdue task tests. The Create task request saves taskId automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "taskId",
+      "value": "PASTE_TASK_ID_HERE"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Create task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"taskId\", pm.response.json().data._id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Complete Node.js assignment\",\n  \"description\": \"Build and test the task API\",\n  \"priority\": \"High\",\n  \"status\": \"Pending\",\n  \"category\": \"Study\",\n  \"dueDate\": \"2026-12-20\"\n}"
+        },
+        "url": "{{baseUrl}}/api/tasks"
+      }
+    },
+    {
+      "name": "Get all tasks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Get task by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "Update task",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Progress\",\n  \"priority\": \"Medium\"\n}"
+        },
+        "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "Filter high priority",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks?priority=High"
+      }
+    },
+    {
+      "name": "Search tasks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks?search=assignment"
+      }
+    },
+    {
+      "name": "Filter by category",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks?category=Study"
+      }
+    },
+    {
+      "name": "Task summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks/summary"
+      }
+    },
+    {
+      "name": "Overdue tasks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/tasks/overdue"
+      }
+    },
+    {
+      "name": "Delete task",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "Validation error - missing title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"This should fail because title is missing\"\n}"
+        },
+        "url": "{{baseUrl}}/api/tasks"
+      }
+    }
+  ]
+}
